@@ -135,7 +135,6 @@ def test_pat_and_service_principal_token_provider_cache_refresh_and_concurrency(
         "svc-client-1",
         "svc-secret-xyz",
         scope="ontology:read ontology:write",
-        tenant_id="tenant-9",
         refresh_skew_seconds=30.0,
         http_client=http_client,
         clock=lambda: now_box[0],
@@ -152,7 +151,7 @@ def test_pat_and_service_principal_token_provider_cache_refresh_and_concurrency(
     assert "client_id=svc-client-1" in token_calls[0]["body"]
     assert "client_secret=svc-secret-xyz" in token_calls[0]["body"]
     assert "scope=ontology%3Aread+ontology%3Awrite" in token_calls[0]["body"]
-    assert token_calls[0]["tenant_id"] == "tenant-9"
+    assert token_calls[0]["tenant_id"] is None
 
     # Still cached before expiry - skew (1000 + 90 = 1090)
     now_box[0] = 1089.0
@@ -178,7 +177,6 @@ def test_pat_and_service_principal_token_provider_cache_refresh_and_concurrency(
 
     api_client = LoambaseClient(
         "http://api.local",
-        tenant_id="tenant-9",
         workspace_id="ws-9",
         token_provider=sp,
         extra_headers={"X-App-Source": "py-test", "X-Override": "default"},
@@ -191,6 +189,7 @@ def test_pat_and_service_principal_token_provider_cache_refresh_and_concurrency(
     )
     assert res == {"ok": True}
     assert seen_headers[0]["authorization"] == "Bearer sp-tok-3"
+    assert "x-tenant-id" not in seen_headers[0]
     assert seen_headers[0]["x-app-source"] == "py-test"
     assert seen_headers[0]["x-override"] == "custom"
     assert seen_headers[0]["idempotency-key"] == "idem-1"

@@ -188,7 +188,6 @@ class LoambaseClient:
         self,
         base_url: str,
         token: Optional[str] = None,
-        tenant_id: str = "tenant-1",
         workspace_id: str = "",
         timeout: float = 60.0,
         http_client: Optional[httpx.Client] = None,
@@ -210,7 +209,6 @@ class LoambaseClient:
             self._token_provider = PatTokenProvider(token)
         else:
             self._token_provider = None
-        self.tenant_id = tenant_id
         self.workspace_id = workspace_id
         self.timeout = timeout
         self._external_client = http_client
@@ -241,7 +239,7 @@ class LoambaseClient:
     ) -> C:
         """Construct a client from standard ``LOAMBASE_*`` environment variables.
 
-        Reads ``LOAMBASE_BASE_URL``, ``LOAMBASE_WORKSPACE_ID``, ``LOAMBASE_TENANT_ID``,
+        Reads ``LOAMBASE_BASE_URL`` and ``LOAMBASE_WORKSPACE_ID``,
         prefers ``LOAMBASE_CLIENT_ID`` + ``LOAMBASE_CLIENT_SECRET`` (constructing a
         ``ServicePrincipalTokenProvider`` targeting ``LOAMBASE_TOKEN_URL`` or
         ``f"{base_url}/api/v1/iam/oauth/token"``), and falls back to ``LOAMBASE_TOKEN``.
@@ -264,12 +262,6 @@ class LoambaseClient:
             env_ws = (environ.get("LOAMBASE_WORKSPACE_ID") or "").strip()
             workspace_id = env_ws if env_ws else cls._DEFAULT_WORKSPACE_ID
 
-        if "tenant_id" in kw and kw["tenant_id"] is not None:
-            tenant_id = str(kw.pop("tenant_id"))
-        else:
-            kw.pop("tenant_id", None)
-            tenant_id = (environ.get("LOAMBASE_TENANT_ID") or "").strip() or "tenant-1"
-
         token = kw.pop("token", None)
         token_provider = kw.pop("token_provider", None)
         if token_provider is None and token is None:
@@ -289,7 +281,6 @@ class LoambaseClient:
                     client_id=client_id,
                     client_secret=client_secret,
                     scope=scope,
-                    tenant_id=tenant_id,
                     http_client=kw.get("http_client"),
                 )
             else:
@@ -309,7 +300,6 @@ class LoambaseClient:
         return cls(
             base_url=str(base_url),
             token=token,
-            tenant_id=tenant_id,
             workspace_id=workspace_id,
             token_provider=token_provider,
             **kw,
@@ -392,8 +382,6 @@ class LoambaseClient:
                 hdrs["Authorization"] = (
                     cleaned_tok if cleaned_tok.lower().startswith("bearer ") else f"Bearer {cleaned_tok}"
                 )
-        if self.tenant_id:
-            hdrs["X-Tenant-Id"] = self.tenant_id
         if self.workspace_id:
             hdrs["X-Workspace-Id"] = self.workspace_id
         if self.extra_headers:

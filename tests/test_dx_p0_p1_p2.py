@@ -518,14 +518,13 @@ def test_from_env_pat_and_service_principal_precedence():
         env={
             "LOAMBASE_BASE_URL": "http://api.local/",
             "LOAMBASE_WORKSPACE_ID": "ws_env",
-            "LOAMBASE_TENANT_ID": "tenant-env",
             "LOAMBASE_TOKEN": "pat-from-env",
         }
     )
     assert c_pat.base_url == "http://api.local"
     assert c_pat.workspace_id == "ws_env"
-    assert c_pat.tenant_id == "tenant-env"
     assert c_pat._headers()["Authorization"] == "Bearer pat-from-env"
+    assert "X-Tenant-Id" not in c_pat._headers()
 
     # Prefers LOAMBASE_CLIENT_ID + LOAMBASE_CLIENT_SECRET over LOAMBASE_TOKEN
     c_sp = LoambaseClient.from_env(

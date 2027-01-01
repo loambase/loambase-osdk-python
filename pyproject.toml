@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loambase-osdk"
-version = "0.2.0"
+version = "0.2.1"
 description = "Official Python Ontology SDK runtime for LoamBase Foundry (governed REST + Polars Parquet slices + Time-Series & Geo + Simulation Operators)"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -60,7 +60,6 @@ def test_from_env_default_iam_oauth_token_url_and_headers():
     c = LoambaseClient.from_env(
         env={
             "LOAMBASE_BASE_URL": "http://real.foundry.local",
-            "LOAMBASE_TENANT_ID": "tenant-real",
             "LOAMBASE_WORKSPACE_ID": "ws-real",
             "LOAMBASE_CLIENT_ID": "sp-cid",
             "LOAMBASE_CLIENT_SECRET": "sp-sec",
@@ -72,13 +71,12 @@ def test_from_env_default_iam_oauth_token_url_and_headers():
     assert c.list_value_types() == []
     assert len(captured_token_reqs) == 1
     assert "application/x-www-form-urlencoded" in (captured_token_reqs[0]["content_type"] or "")
-    assert captured_token_reqs[0]["tenant_id"] == "tenant-real"
+    assert captured_token_reqs[0]["tenant_id"] is None
     assert "grant_type=client_credentials" in captured_token_reqs[0]["body"]
 
     ac = AsyncLoambaseClient.from_env(
         env={
             "LOAMBASE_BASE_URL": "http://real.foundry.local/",
-            "LOAMBASE_TENANT_ID": "tenant-real",
             "LOAMBASE_CLIENT_ID": "sp-cid",
             "LOAMBASE_CLIENT_SECRET": "sp-sec",
         }

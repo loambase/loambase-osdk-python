@@ -156,7 +156,6 @@ class AsyncServicePrincipalTokenProvider:
         client_secret: str,
         *,
         scope: Optional[str] = None,
-        tenant_id: str = "",
         refresh_skew_seconds: float = 30.0,
         timeout: float = 30.0,
         http_client: Optional[httpx.AsyncClient] = None,
@@ -178,7 +177,6 @@ class AsyncServicePrincipalTokenProvider:
         self.client_id = cleaned_id
         self.client_secret = cleaned_secret
         self.scope = scope.strip() if isinstance(scope, str) and scope.strip() else None
-        self.tenant_id = (tenant_id or "").strip()
         self.refresh_skew_seconds = float(refresh_skew_seconds)
         self.timeout = float(timeout)
         self._http_client = http_client
@@ -219,8 +217,6 @@ class AsyncServicePrincipalTokenProvider:
             "Accept": "application/json",
             "Content-Type": "application/x-www-form-urlencoded",
         }
-        if self.tenant_id:
-            headers["X-Tenant-Id"] = self.tenant_id
 
         if self._http_client is not None:
             resp = await self._http_client.post(
@@ -2403,7 +2399,6 @@ class AsyncLoambaseClient:
         self,
         base_url: str,
         token: Optional[str] = None,
-        tenant_id: str = "tenant-1",
         workspace_id: str = "",
         timeout: float = 60.0,
         http_client: Optional[httpx.AsyncClient] = None,
@@ -2425,7 +2420,6 @@ class AsyncLoambaseClient:
             self._token_provider = AsyncPatTokenProvider(token)
         else:
             self._token_provider = None
-        self.tenant_id = tenant_id
         self.workspace_id = workspace_id
         self.timeout = timeout
         self._external_client = http_client
@@ -2472,12 +2466,6 @@ class AsyncLoambaseClient:
             env_ws = (environ.get("LOAMBASE_WORKSPACE_ID") or "").strip()
             workspace_id = env_ws if env_ws else cls._DEFAULT_WORKSPACE_ID
 
-        if "tenant_id" in kw and kw["tenant_id"] is not None:
-            tenant_id = str(kw.pop("tenant_id"))
-        else:
-            kw.pop("tenant_id", None)
-            tenant_id = (environ.get("LOAMBASE_TENANT_ID") or "").strip() or "tenant-1"
-
         token = kw.pop("token", None)
         token_provider = kw.pop("token_provider", None)
         if token_provider is None and token is None:
@@ -2497,7 +2485,6 @@ class AsyncLoambaseClient:
                     client_id=client_id,
                     client_secret=client_secret,
                     scope=scope,
-                    tenant_id=tenant_id,
                     http_client=kw.get("http_client"),
                 )
             else:
@@ -2517,7 +2504,6 @@ class AsyncLoambaseClient:
         return cls(
             base_url=str(base_url),
             token=token,
-            tenant_id=tenant_id,
             workspace_id=workspace_id,
             token_provider=token_provider,
             **kw,
@@ -2586,8 +2572,6 @@ class AsyncLoambaseClient:
                 hdrs["Authorization"] = (
                     cleaned_tok if cleaned_tok.lower().startswith("bearer ") else f"Bearer {cleaned_tok}"
                 )
-        if self.tenant_id:
-            hdrs["X-Tenant-Id"] = self.tenant_id
         if self.workspace_id:
             hdrs["X-Workspace-Id"] = self.workspace_id
         if self.extra_headers:

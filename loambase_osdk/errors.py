@@ -19,7 +19,7 @@ def _infer_self_repair(
     if status_code == 403 or "FORBIDDEN" in code_upper:
         return (
             False,
-            "Current principal lacks RBAC/RLS permission for this operation. Verify policies and X-Workspace-Id / X-Tenant-Id.",
+            "Current principal lacks RBAC/RLS permission for this operation. Verify policies and X-Workspace-Id.",
             "osdk permission ls",
         )
     if status_code == 409 or "CONFLICT" in code_upper:

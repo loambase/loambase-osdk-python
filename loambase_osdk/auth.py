@@ -42,7 +42,6 @@ class ServicePrincipalTokenProvider:
         client_secret: str,
         *,
         scope: Optional[str] = None,
-        tenant_id: str = "",
         refresh_skew_seconds: float = 30.0,
         timeout: float = 30.0,
         http_client: Optional[httpx.Client] = None,
@@ -64,7 +63,6 @@ class ServicePrincipalTokenProvider:
         self.client_id = cleaned_id
         self.client_secret = cleaned_secret
         self.scope = scope.strip() if isinstance(scope, str) and scope.strip() else None
-        self.tenant_id = (tenant_id or "").strip()
         self.refresh_skew_seconds = float(refresh_skew_seconds)
         self.timeout = float(timeout)
         self._http_client = http_client
@@ -106,8 +104,6 @@ class ServicePrincipalTokenProvider:
             "Accept": "application/json",
             "Content-Type": "application/x-www-form-urlencoded",
         }
-        if self.tenant_id:
-            headers["X-Tenant-Id"] = self.tenant_id
 
         if self._http_client is not None:
             resp = self._http_client.post(
